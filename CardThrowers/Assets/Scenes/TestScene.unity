@@ -246,6 +246,69 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &593033720
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 593033722}
+  - component: {fileID: 593033721}
+  m_Layer: 0
+  m_Name: CardData
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &593033721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 593033720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0586272af9f699c49a8ddb7313241658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardList:
+  - cardName: "\u653B\u6483\u30AB\u30FC\u30C9"
+    number: 0
+    prefab: {fileID: 5297265179909167387, guid: fd021536171a45641b5eaed2e61aa1c3, type: 3}
+  - cardName: "\u9632\u5FA1\u30AB\u30FC\u30C9"
+    number: 1
+    prefab: {fileID: 403485148939406036, guid: f2615514e63882042814ee442dfb129c, type: 3}
+  - cardName: "\u56DE\u5FA9\u30AB\u30FC\u30C9"
+    number: 2
+    prefab: {fileID: 4375246818800383068, guid: bcc96c05e96c1274999eb3b5a80925ee, type: 3}
+  - cardName: "\u30B9\u30D4\u30FC\u30C9\u30C0\u30A6\u30F3\u30AB\u30FC\u30C9"
+    number: 3
+    prefab: {fileID: 6416230146652793880, guid: 2b115db9aa07c4f4ba08253841eabdcb, type: 3}
+  - cardName: "\u30B9\u30D4\u30FC\u30C9\u30A2\u30C3\u30D7\u30AB\u30FC\u30C9"
+    number: 4
+    prefab: {fileID: 3827024076260874406, guid: 5e6ab6f198a0b7f429098c38870bae6e, type: 3}
+  - cardName: "\u30DF\u30B9\u30C6\u30EA\u30FC\u30AB\u30FC\u30C9"
+    number: 5
+    prefab: {fileID: 3752661919154768518, guid: af43e2314237bc2469602522d09b71ba, type: 3}
+--- !u!4 &593033722
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 593033720}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.80625, y: 0.5, z: -0.2657}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -681,3 +744,4 @@ SceneRoots:
   - {fileID: 3966494532332881413}
   - {fileID: 1965683680}
   - {fileID: 1109132660}
+  - {fileID: 593033722}
