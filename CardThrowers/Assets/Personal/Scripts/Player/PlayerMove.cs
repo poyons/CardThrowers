@@ -1,51 +1,61 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody))]
 public class PlayerMove : MonoBehaviour
 {
     [Header("移動設定")]
-    [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] float moveSpeed = 5f;
+    [SerializeField] float gravity = -20;
 
+    [Header("状態制御")]
+    public bool canMove=true;
+    public float speedMultiplier = 1.0f;
+
+    private CharacterController _controller;
+    private float _verticalVelocity = 0f;
+
+    private void Awake()
+    {
+        _controller = GetComponent<CharacterController>();
+    }
     private void Update()
     {
-        Move();
+        //ReadMoveInputから入力されたキーを取得
+        Vector2 moveInput=canMove?ReadMoveInput():Vector2.zero;
+
+        Vector3 moveDir=(transform.right*moveInput.x+transform.forward*moveInput.y);
+
+        float currentSpeed=moveSpeed*Mathf.Max(0f,speedMultiplier);
+
+        if (_controller.isGrounded && _verticalVelocity < 0f)
+        {
+            _verticalVelocity = -2f;
+        }
+        _verticalVelocity += gravity * Time.deltaTime;
+
+        Vector3 velocity = moveDir * currentSpeed;
+        velocity.y = _verticalVelocity;
+
+        _controller.Move(velocity * Time.deltaTime);
     }
 
-    private void Move()
+    /// <summary>
+    /// 現在のキーバインドを確認
+    /// </summary>
+    private Vector2 ReadMoveInput()
     {
-        if (Keyboard.current == null)
-            return;
+        var kb=Keyboard.current;
+        if (kb == null) return Vector2.zero;
 
         float x = 0f;
-        float z = 0f;
+        float y = 0f;
 
-        if (Keyboard.current.aKey.isPressed ||
-            Keyboard.current.leftArrowKey.isPressed)
-        {
-            x -= 1f;
-        }
+        if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) x -= 1f;
+        if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) x += 1f;
+        if (kb.wKey.isPressed || kb.upArrowKey.isPressed) y += 1f;
+        if (kb.sKey.isPressed || kb.downArrowKey.isPressed) y -= 1f;
 
-        if (Keyboard.current.dKey.isPressed ||
-            Keyboard.current.rightArrowKey.isPressed)
-        {
-            x += 1f;
-        }
-
-        if (Keyboard.current.wKey.isPressed ||
-            Keyboard.current.upArrowKey.isPressed)
-        {
-            z += 1f;
-        }
-
-        if (Keyboard.current.sKey.isPressed ||
-            Keyboard.current.downArrowKey.isPressed)
-        {
-            z -= 1f;
-        }
-
-        Vector3 moveDirection = new Vector3(x, 0f, z).normalized;
-
-        transform.position += transform.TransformDirection(moveDirection)
-                            * moveSpeed * Time.deltaTime;
+        return new Vector2(x, y);
     }
 }
