@@ -266,11 +266,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac820abe38ca4f246b6f6693a830a13d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLook
-  mouseSensitivity: 0.03
-  minVerticalAngle: -40
-  maxVerticalAngle: 60
-  minHorizontalAngle: -90
-  maxHorizontalAngle: 90
+  _mouseSensitivity: 0.05
+  _minVerticalAngle: -75
+  _maxVerticalAngle: 75
+  _limitHorizontalAngle: 0
+  _minHorizontalAngle: -90
+  _maxHorizontalAngle: 90
 --- !u!1 &6534169850278700035
 GameObject:
   m_ObjectHideFlags: 0
@@ -284,6 +285,7 @@ GameObject:
   - component: {fileID: 7525303019315632979}
   - component: {fileID: 5989740311043368151}
   - component: {fileID: 6995386595188942201}
+  - component: {fileID: 1912571750891304471}
   m_Layer: 0
   m_Name: Player 1
   m_TagString: Untagged
@@ -323,6 +325,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMove
   moveSpeed: 5
+  gravity: -20
+  canMove: 1
+  speedMultiplier: 1
 --- !u!114 &7525303019315632979
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -400,6 +405,33 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!54 &1912571750891304471
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6534169850278700035}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &6617643767079950877
 GameObject:
   m_ObjectHideFlags: 0

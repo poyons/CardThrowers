@@ -1,59 +1,111 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+
 /// <summary>
-/// プレイヤーにつけるスクリプト
+/// 投げる・撃つアニメーションのタイミングに連動して弾を発射するコンポーネント。
 /// </summary>
 public class PlayerShooter : MonoBehaviour
 {
     [Header("参照")]
-    public Transform aimOrigin;
-    public Transform firePoint;
-    public GameObject bulletPrefab;
-    public PlayerLook playerLook;
+    [SerializeField] private Transform _aimOrigin;
+    [SerializeField] private Transform _firePoint;
+    [SerializeField] private GameObject _bulletPrefab;
+    [SerializeField] private PlayerAnimEvent _robotAnimator;
+    [SerializeField] private PlayerLook _playerLook;
 
     [Header("弾設定")]
-    public float bulletSpeed = 25f;
-    public float bulletLifeTime = 3f;
+    [SerializeField] private float _bulletSpeed = 25f;
+    [SerializeField] private float _bulletLifeTime = 3f;
 
-    void Awake()
+    /// <summary>
+    /// 必要な参照を補完する。
+    /// </summary>
+    private void Awake()
     {
-        if (playerLook == null)
+        if (_aimOrigin == null && Camera.main != null)
         {
-            playerLook = GetComponent<PlayerLook>();
+            _aimOrigin = Camera.main.transform;
         }
-        if (aimOrigin == null && Camera.main != null)
+
+        if (_robotAnimator == null)
         {
-            aimOrigin = Camera.main.transform;
+            _robotAnimator = GetComponentInChildren<PlayerAnimEvent>();
+        }
+
+        if (_playerLook == null)
+        {
+            _playerLook = GetComponentInChildren<PlayerLook>();
         }
     }
 
-    void Update()
+    /// <summary>
+    /// アニメーションイベントの購読を開始する。
+    /// </summary>
+    private void OnEnable()
+    {
+        if (_robotAnimator != null)
+        {
+            _robotAnimator.OnShotAnimationEvent += HandleShotAnimationEvent;
+        }
+    }
+
+    /// <summary>
+    /// アニメーションイベントの購読を解除する。
+    /// </summary>
+    private void OnDisable()
+    {
+        if (_robotAnimator != null)
+        {
+            _robotAnimator.OnShotAnimationEvent -= HandleShotAnimationEvent;
+        }
+    }
+
+    /// <summary>
+    /// 入力を監視し、投げる・撃つアニメーションを開始する。
+    /// </summary>
+    private void Update()
     {
         var mouse = Mouse.current;
         if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
 
-        // カーソルが外れていたらクリックでロックし直す
-        if (playerLook != null && !playerLook.IsCursorLocked)
+        if (_playerLook != null && !_playerLook.IsCursorLocked)
         {
-            playerLook.LockCursor(true);
+            _playerLook.LockCursor(true);
             return;
         }
 
-        Fire();
-    }
-    /// <summary>
-    /// 発射
-    /// </summary>
-    private void Fire()
-    {
-        if (bulletPrefab == null || firePoint == null || aimOrigin == null) return;
-
-        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, aimOrigin.rotation);
-        if (bullet.TryGetComponent<Rigidbody>(out var rb))
+        if (_robotAnimator != null)
         {
-            rb.linearVelocity = aimOrigin.forward * bulletSpeed;
+            _robotAnimator.TriggerEnterShot();
+        }
+        else
+        {
+            // アニメーター未設定時のフォールバック
+            FireBullet();
         }
     }
 
-}
+    /// <summary>
+    /// アニメーションイベント通知を受けて弾を生成・発射する。
+    /// </summary>
+    private void HandleShotAnimationEvent()
+    {
+        FireBullet();
+    }
 
+    /// <summary>
+    /// 実際の弾オブジェクト生成と初速付与を行う。
+    /// </summary>
+    private void FireBullet()
+    {
+        if (_bulletPrefab == null || _firePoint == null || _aimOrigin == null) return;
+
+        GameObject bullet = Instantiate(_bulletPrefab, _firePoint.position, _aimOrigin.rotation);
+        if (bullet.TryGetComponent<Rigidbody>(out var rb))
+        {
+            rb.linearVelocity = _aimOrigin.forward * _bulletSpeed;
+        }
+
+        Destroy(bullet, _bulletLifeTime);
+    }
+}
