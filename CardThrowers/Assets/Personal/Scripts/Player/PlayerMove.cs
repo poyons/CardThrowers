@@ -64,8 +64,4 @@ public class PlayerMove : MonoBehaviour
         return new Vector2(x, y);
 
     }
-    private void OnMove(InputValue value)
-    {
-        move = value;
-    }
 }
