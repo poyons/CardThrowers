@@ -7,12 +7,12 @@ public class PlayerMove : MonoBehaviour
     [Header("ˆÚ“®İ’è")]
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float gravity = -20;
-    [SerializeField]float moveSpeed = 5f;
+    [SerializeField] float moveSpeed = 5f;
 
     Vector2 move;
 
     [Header("ó‘Ô§Œä")]
-    public bool canMove=true;
+    public bool canMove = true;
     public float speedMultiplier = 1.0f;
 
     private CharacterController _controller;
@@ -27,11 +27,11 @@ public class PlayerMove : MonoBehaviour
     private void Update()
     {
         //ReadMoveInput‚©‚ç“ü—Í‚³‚ê‚½ƒL[‚ğæ“¾
-        Vector2 moveInput=canMove?ReadMoveInput():Vector2.zero;
+        Vector2 moveInput = canMove ? ReadMoveInput() : Vector2.zero;
 
-        Vector3 moveDir=(transform.right*moveInput.x+transform.forward*moveInput.y);
+        Vector3 moveDir = (transform.right * moveInput.x + transform.forward * moveInput.y);
 
-        float currentSpeed=moveSpeed*Mathf.Max(0f,speedMultiplier);
+        float currentSpeed = moveSpeed * Mathf.Max(0f, speedMultiplier);
 
         if (_controller.isGrounded && _verticalVelocity < 0f)
         {
@@ -50,7 +50,7 @@ public class PlayerMove : MonoBehaviour
     /// </summary>
     private Vector2 ReadMoveInput()
     {
-        var kb=Keyboard.current;
+        var kb = Keyboard.current;
         if (kb == null) return Vector2.zero;
 
         float x = 0f;
