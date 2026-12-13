@@ -5,14 +5,11 @@ using UnityEngine.InputSystem;
 public class PlayerMove : MonoBehaviour
 {
     [Header("ˆÚ“®İ’è")]
-<<<<<<< HEAD
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float gravity = -20;
-=======
     [SerializeField]float moveSpeed = 5f;
 
     Vector2 move;
->>>>>>> AddCard
 
     [Header("ó‘Ô§Œä")]
     public bool canMove=true;
@@ -20,6 +17,8 @@ public class PlayerMove : MonoBehaviour
 
     private CharacterController _controller;
     private float _verticalVelocity = 0f;
+
+    public float MoveSpeed { get => moveSpeed; set => moveSpeed = value; }
 
     private void Awake()
     {
@@ -51,7 +50,6 @@ public class PlayerMove : MonoBehaviour
     /// </summary>
     private Vector2 ReadMoveInput()
     {
-<<<<<<< HEAD
         var kb=Keyboard.current;
         if (kb == null) return Vector2.zero;
 
@@ -64,12 +62,10 @@ public class PlayerMove : MonoBehaviour
         if (kb.sKey.isPressed || kb.downArrowKey.isPressed) y -= 1f;
 
         return new Vector2(x, y);
-=======
 
     }
     private void OnMove(InputValue value)
     {
-        move=value
->>>>>>> AddCard
+        move = value;
     }
 }
