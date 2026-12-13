@@ -1,68 +1,89 @@
-using Unity.VisualScripting;
+using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+/// <summary>
+/// ロボット用 Animator のパラメータ制御と Animation Event の通知を行うコンポーネント。
+/// </summary>
 public class PlayerAnimation : MonoBehaviour
 {
-    [SerializeField] private Animator playerAnimator;
+    [Header("参照")]
+    [SerializeField] private Animator _animator;
 
-    private bool isEnterAim=false;
+    [Header("Animator パラメータ名")]
+    [SerializeField] private string _setCardTriggerName = "SetCard";
+    [SerializeField] private string _enterChargeBoolName = "isEnterCharge";
+    [SerializeField] private string _enterShotTriggerName = "EnterShot";
 
-    void Awake()
+    private int _setCardHash;
+    private int _enterChargeHash;
+    private int _enterShotHash;
+
+    /// <summary>
+    /// 投げる・撃つアニメーションの該当フレーム（Animation Event）で発火するイベント。
+    /// </summary>
+    public event Action OnShotAnimationEvent;
+
+    /// <summary>
+    /// カードセット演出の該当フレーム（Animation Event）で発火するイベント。
+    /// </summary>
+    public event Action OnSetCardAnimationEvent;
+
+    /// <summary>
+    /// Animator の参照とパラメータハッシュを初期化する。
+    /// </summary>
+    private void Awake()
     {
-        if (playerAnimator == null)
+        if (_animator == null)
         {
-            playerAnimator = GetComponent<Animator>();
-        }
-    }
-    private void Update()
-    {
-        if (Keyboard.current == null || Mouse.current == null)
-            return;
-
-        if (!isEnterAim)
-        {
-            if (Keyboard.current.qKey.wasPressedThisFrame)
-            {
-                EnterAim();
-            }
-
-            return;
+            _animator = GetComponent<Animator>();
         }
 
-        if (Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            CancelEnterAim();
-        }
-        else if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            Shot();
-        }
-    }
-    private void Start()
-    {
+        _setCardHash = Animator.StringToHash(_setCardTriggerName);
+        _enterChargeHash = Animator.StringToHash(_enterChargeBoolName);
+        _enterShotHash = Animator.StringToHash(_enterShotTriggerName);
     }
 
-    //カードを構える
-    public void EnterAim()
+    /// <summary>
+    /// カードセットアニメーション（RobotAnim_SetCard）へ遷移するトリガーを引く。
+    /// </summary>
+    public void TriggerSetCard()
     {
-        playerAnimator.SetTrigger("EnterAim");
-        isEnterAim=true;
+        if (_animator == null) return;
+        _animator.SetTrigger(_setCardHash);
     }
-    public void ReEnterAim()
+
+    /// <summary>
+    /// チャージ状態（RobotAnim_EnterCharge）の Bool 値を切り替える。
+    /// </summary>
+    /// <param name="isCharging">チャージ中なら true、解除するなら false。</param>
+    public void SetEnterCharge(bool isCharging)
     {
-        playerAnimator.SetTrigger("ReEnterAim");
-        isEnterAim=false;
+        if (_animator == null) return;
+        _animator.SetBool(_enterChargeHash, isCharging);
     }
-    //投げる
-    public void Shot()
+
+    /// <summary>
+    /// 投げる・撃つアニメーション（RobotAnim_EnterShot）へ遷移するトリガーを引く。
+    /// </summary>
+    public void TriggerEnterShot()
     {
-        playerAnimator.SetTrigger("Shot");
+        if (_animator == null) return;
+        _animator.SetTrigger(_enterShotHash);
     }
-    //キャンセル
-    public void CancelEnterAim()
+
+    /// <summary>
+    /// Animation Clip の Animation Event から呼ばれる発射タイミング通知メソッド。
+    /// </summary>
+    public void AnimEvent_FireShot()
     {
-        playerAnimator.SetTrigger("IsStay");
-        isEnterAim=false;
+        OnShotAnimationEvent?.Invoke();
+    }
+
+    /// <summary>
+    /// Animation Clip の Animation Event から呼ばれるカードセット完了通知メソッド。
+    /// </summary>
+    public void AnimEvent_CardSetComplete()
+    {
+        OnSetCardAnimationEvent?.Invoke();
     }
 }
