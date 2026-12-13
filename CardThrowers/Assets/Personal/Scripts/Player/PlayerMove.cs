@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 public class PlayerMove : MonoBehaviour
 {
     [Header("ˆÚ“®İ’è")]
-    [SerializeField] float moveSpeed = 5f;
     [SerializeField] float gravity = -20;
     [SerializeField] float moveSpeed = 5f;
 
