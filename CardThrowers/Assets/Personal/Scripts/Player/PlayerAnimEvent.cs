@@ -13,10 +13,12 @@ public class PlayerAnimEvent : MonoBehaviour
     [SerializeField] private string _setCardTriggerName = "SetCard";
     [SerializeField] private string _enterChargeBoolName = "isEnterCharge";
     [SerializeField] private string _enterShotTriggerName = "EnterShot";
+    [SerializeField] private string _releaseChainBoolName = "isReleaseChain";
 
     private int _setCardHash;
     private int _enterChargeHash;
     private int _enterShotHash;
+    private int _releaseChainHash;
 
     /// <summary>
     /// 投げる・撃つアニメーションの該当フレーム（Animation Event）で発火するイベント。
@@ -27,6 +29,11 @@ public class PlayerAnimEvent : MonoBehaviour
     /// カードセット演出の該当フレーム（Animation Event）で発火するイベント。
     /// </summary>
     public event Action OnSetCardAnimationEvent;
+
+    /// <summary>
+    /// チェーンのアニメーション
+    /// </summary>
+    public event Action OnChainAnimationEvent;
 
     /// <summary>
     /// Animator の参照とパラメータハッシュを初期化する。
@@ -41,6 +48,7 @@ public class PlayerAnimEvent : MonoBehaviour
         _setCardHash = Animator.StringToHash(_setCardTriggerName);
         _enterChargeHash = Animator.StringToHash(_enterChargeBoolName);
         _enterShotHash = Animator.StringToHash(_enterShotTriggerName);
+        _releaseChainHash = Animator.StringToHash(_releaseChainBoolName );
     }
 
     /// <summary>
@@ -70,6 +78,15 @@ public class PlayerAnimEvent : MonoBehaviour
         if (_animator == null) return;
         _animator.SetTrigger(_enterShotHash);
     }
+    /// <summary>
+    /// チェーンの発射アニメーション
+    /// </summary>
+    /// <param name="isReleasing"></param>
+    public void BoolChainShot(bool isReleasing)
+    {
+        if (_animator == null) return;
+        _animator.SetBool(_releaseChainHash,isReleasing);
+    }
 
     /// <summary>
     /// Animation Clip の Animation Event から呼ばれる発射タイミング通知メソッド。
@@ -85,5 +102,10 @@ public class PlayerAnimEvent : MonoBehaviour
     public void AnimEvent_CardSetComplete()
     {
         OnSetCardAnimationEvent?.Invoke();
+    }
+
+    public void AnimEvent_ReleaseChain()
+    {
+        OnChainAnimationEvent?.Invoke();
     }
 }

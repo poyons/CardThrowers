@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 右クリック長押しによるガード、制限時間内のジャストガード判定、およびクールタイム管理を行うコンポーネント。
+/// 右クリック押下で一定時間シールドを展開し、制限時間内のジャストガード判定とクールタイム管理を行うコンポーネント。
 /// </summary>
 public class PlayerGuard : MonoBehaviour
 {
@@ -12,12 +12,14 @@ public class PlayerGuard : MonoBehaviour
     [SerializeField, Tooltip("プレイヤー全体のガード状態管理")] private PlayerGuardState _guardState;
 
     [Header("数値設定")]
+    [SerializeField, Tooltip("シールドが展開されている時間（秒）")] private float _shieldDuration = 0.5f;
     [SerializeField, Tooltip("ジャストガード受付時間（秒）")] private float _justGuardDuration = 0.2f;
-    [SerializeField, Tooltip("ガード解除後のクールタイム（秒）")] private float _guardCooldown = 1.0f;
+    [SerializeField, Tooltip("シールド終了後のクールタイム（秒）")] private float _guardCooldown = 1.0f;
     [SerializeField, Tooltip("ガード対象として扱うタグ")] private string _cardTag = "Card";
 
     private bool _isGuard = false;
     private float _guardTime = 0f;
+    private float _shieldTimer = 0f;
     private float _cooldownTimer = 0f;
     private bool _justGuardedThisTurn = false;
 
@@ -85,29 +87,27 @@ public class PlayerGuard : MonoBehaviour
     }
 
     /// <summary>
-    /// クールタイム減算、右クリックの入力監視、およびガード経過時間の計測を行う。
+    /// クールタイム減算、右クリック入力、およびシールド持続時間のカウントを行う。
     /// </summary>
     private void Update()
     {
         UpdateCooldown();
 
         var mouse = Mouse.current;
-        if (mouse == null) return;
-
-        // クールタイム中でなければガード開始
-        if (mouse.rightButton.wasPressedThisFrame && !IsOnCooldown)
+        if (mouse != null && mouse.rightButton.wasPressedThisFrame && !IsOnCooldown)
         {
             StartGuard();
-        }
-
-        if (mouse.rightButton.wasReleasedThisFrame && _isGuard)
-        {
-            StopGuard();
         }
 
         if (_isGuard)
         {
             _guardTime += Time.deltaTime;
+            _shieldTimer -= Time.deltaTime;
+
+            if (_shieldTimer <= 0f)
+            {
+                StopGuard();
+            }
         }
     }
 
@@ -127,7 +127,7 @@ public class PlayerGuard : MonoBehaviour
     }
 
     /// <summary>
-    /// ガードを開始し、チャージ中であれば中断させてジャストガード用タイマーをリセットする。
+    /// シールドを展開し、0.5秒後に自動で消えるようにタイマーを開始する。
     /// </summary>
     public void StartGuard()
     {
@@ -140,6 +140,7 @@ public class PlayerGuard : MonoBehaviour
 
         _isGuard = true;
         _guardTime = 0f;
+        _shieldTimer = _shieldDuration;
         _justGuardedThisTurn = false;
 
         if (_guardState != null)
@@ -154,12 +155,13 @@ public class PlayerGuard : MonoBehaviour
     }
 
     /// <summary>
-    /// ガードを終了し、シールドを非表示にしてクールタイムを開始する。
+    /// シールドを非表示にしてガードを終了し、クールタイムを開始する。
     /// </summary>
     public void StopGuard()
     {
         _isGuard = false;
         _guardTime = 0f;
+        _shieldTimer = 0f;
 
         // ジャストガード成功時はCTなし、それ以外はCT発生
         _cooldownTimer = _justGuardedThisTurn ? 0f : _guardCooldown;

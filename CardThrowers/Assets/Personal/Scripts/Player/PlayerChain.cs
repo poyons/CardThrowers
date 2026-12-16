@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,6 +24,7 @@ public class PlayerChain : MonoBehaviour
     [SerializeField] private LineRenderer _lineRenderer;
     [SerializeField] private PlayerMove _playerMover;
     [SerializeField] private PlayerGuardState _guardState;
+    [SerializeField] private PlayerAnimation _playerAnim;
 
     [Header("鎖の性能設定")]
     [SerializeField] private float _maxDistance = 14f;
@@ -40,6 +42,21 @@ public class PlayerChain : MonoBehaviour
     private bool _hasHitTarget;
 
     /// <summary>
+    /// 現在クールタイム中かどうかを取得する。
+    /// </summary>
+    public bool IsOnCooldown => _currentState == ChainState.Cooldown;
+
+    /// <summary>
+    /// 残りのクールタイム秒数を取得する。
+    /// </summary>
+    public float RemainingCooldown => _currentState == ChainState.Cooldown ? Mathf.Max(0f, _cooldownTimer) : 0f;
+
+    /// <summary>
+    /// クールタイム全体の秒数を取得する。
+    /// </summary>
+    public float CooldownDuration => _cooldownDuration;
+
+    /// <summary>
     /// 現在の鎖の状態を取得する。
     /// </summary>
     public ChainState CurrentState => _currentState;
@@ -48,6 +65,15 @@ public class PlayerChain : MonoBehaviour
     /// 鎖が射出中または引き戻し中で稼働中かどうかを取得する。
     /// </summary>
     public bool IsActive => _currentState == ChainState.Extending || _currentState == ChainState.Retracting;
+
+    private void OnEnable()
+    {
+        if(_playerAnim != null)
+        {
+            
+        }
+    }
+
 
     /// <summary>
     /// 必要なコンポーネント参照と LineRenderer の初期状態を設定する。
@@ -58,6 +84,7 @@ public class PlayerChain : MonoBehaviour
         if (_guardState == null) _guardState = GetComponent<PlayerGuardState>();
         if (_aimOrigin == null && Camera.main != null) _aimOrigin = Camera.main.transform;
         if (_chainOrigin == null) _chainOrigin = transform;
+        if (_playerAnim==null)_playerAnim = GetComponent<PlayerAnimation>();
 
         if (_lineRenderer != null)
         {

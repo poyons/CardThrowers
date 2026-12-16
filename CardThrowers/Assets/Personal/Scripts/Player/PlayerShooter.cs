@@ -207,7 +207,6 @@ public class PlayerShooter : MonoBehaviour
     /// </summary>
     private void HandleShotAnimationEvent()
     {
-
         ThrowBullet(_releasedChargeAmount);
     }
 
